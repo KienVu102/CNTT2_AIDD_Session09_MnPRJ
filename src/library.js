@@ -108,6 +108,23 @@ function cmdOverdue() {
   return { code: 0, lines };
 }
 
+function cmdSearch(rawQuery) {
+  const query = String(rawQuery || '').trim();
+  if (!query) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js search <từ khóa>'] };
+  }
+  const needle = stripAccents(query);
+  const books = readData('books');
+  const loans = readData('loans');
+  const matches = books.filter(
+    b => stripAccents(b.name).includes(needle) || stripAccents(b.author).includes(needle)
+  );
+  if (!matches.length) {
+    return { code: 0, lines: [`Không tìm thấy sách phù hợp với "${query}"`] };
+  }
+  return { code: 0, lines: matches.map(b => formatBookLine(b, loans)) };
+}
+
 module.exports = {
   normalizeCode,
   stripAccents,
@@ -118,4 +135,5 @@ module.exports = {
   cmdBorrow,
   cmdReturn,
   cmdOverdue,
+  cmdSearch,
 };
